@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore, filter, and share Google Cloud BigQuery Release Notes in a modern, interactive dashboard.">
+    <title>BigQuery Release Notes Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-dot blue"></span>
+                    <span class="logo-dot red"></span>
+                    <span class="logo-dot yellow"></span>
+                    <span class="logo-dot green"></span>
+                    <h2>BigQuery Hub</h2>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3>Filter by Type</h3>
+                    <ul class="filter-list" id="category-filters">
+                        <li class="filter-item active" data-category="all">
+                            <i class="fa-solid fa-list"></i>
+                            <span>All Updates</span>
+                            <span class="badge" id="count-all">0</span>
+                        </li>
+                        <li class="filter-item" data-category="feature">
+                            <i class="fa-solid fa-star text-feature"></i>
+                            <span>Features</span>
+                            <span class="badge" id="count-feature">0</span>
+                        </li>
+                        <li class="filter-item" data-category="announcement">
+                            <i class="fa-solid fa-bullhorn text-announcement"></i>
+                            <span>Announcements</span>
+                            <span class="badge" id="count-announcement">0</span>
+                        </li>
+                        <li class="filter-item" data-category="change">
+                            <i class="fa-solid fa-circle-info text-change"></i>
+                            <span>Changes</span>
+                            <span class="badge" id="count-change">0</span>
+                        </li>
+                        <li class="filter-item" data-category="deprecation">
+                            <i class="fa-solid fa-triangle-exclamation text-deprecation"></i>
+                            <span>Deprecations</span>
+                            <span class="badge" id="count-deprecation">0</span>
+                        </li>
+                        <li class="filter-item" data-category="bug fix">
+                            <i class="fa-solid fa-bug text-bug"></i>
+                            <span>Bug Fixes</span>
+                            <span class="badge" id="count-bug">0</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3>Stats</h3>
+                    <div class="stats-panel">
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">Total Notes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-latest-date">-</div>
+                            <div class="stat-label">Latest Update</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Antigravity © 2026</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Topbar Header -->
+            <header class="app-header">
+                <div class="header-search">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search release notes by keywords...">
+                </div>
+                
+                <div class="header-actions">
+                    <div class="last-updated-container">
+                        <span class="pulse-indicator"></span>
+                        <span id="last-updated-text">Updating...</span>
+                    </div>
+                    <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                        <i class="fa-solid fa-rotate-right" id="refresh-icon"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Release Notes List Container -->
+            <section class="content-body">
+                <div class="container-title-row">
+                    <h1 class="main-title">BigQuery Release Notes</h1>
+                    <p class="subtitle">Stay updated with the latest features, deprecations, and announcements for Google Cloud BigQuery.</p>
+                </div>
+
+                <!-- Skeleton Loader / Spinner -->
+                <div id="loader" class="loader-container">
+                    <div class="glow-spinner"></div>
+                    <p>Fetching latest release notes from Google Cloud...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state hidden">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <h3>No Release Notes Found</h3>
+                    <p>Try modifying your filters or search terms.</p>
+                </div>
+
+                <!-- Feed Cards Grid -->
+                <div id="notes-container" class="notes-grid">
+                    <!-- Cards will be populated here by JavaScript -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Twitter Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <h3>Compose Tweet</h3>
+                </div>
+                <button class="modal-close" id="close-modal-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-instruction">Customize your message before posting to X (Twitter):</p>
+                <textarea id="tweet-textarea" rows="6" maxlength="280"></textarea>
+                <div class="character-count-row">
+                    <span id="char-counter">0 / 280</span>
+                </div>
+                <div class="preview-box">
+                    <h4>Attached Reference Link:</h4>
+                    <a href="#" id="modal-link-preview" target="_blank">Loading...</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-tweet-btn">Cancel</button>
+                <button class="btn btn-twitter" id="share-tweet-btn">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Tweet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast notification for UI feedback -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
